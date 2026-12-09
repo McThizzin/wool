@@ -47,6 +47,17 @@ func TestSearchMatchesAliases(t *testing.T) {
 	}
 }
 
+func TestSearchPrefersCanonicalNameOverAlias(t *testing.T) {
+	c := &Catalog{Flags: []Flag{
+		{Name: "ctx-checkpoints", Aliases: []string{"ctxcp"}, Value: ValueInt, Description: "checkpoints", Category: "context"},
+		{Name: "ctx-size", Value: ValueInt, Description: "context size", Category: "context"},
+	}}
+	got := Search(c, "ctx", 2)
+	if len(got) == 0 || got[0].Flag.Name != "ctx-size" {
+		t.Fatalf("results = %+v", got)
+	}
+}
+
 func TestSearchMatchesDescriptionsAndLimits(t *testing.T) {
 	c := &Catalog{Flags: []Flag{
 		{Name: "alpha", Value: ValueNone, Description: "sets sampling temperature", Category: "general"},

@@ -95,8 +95,8 @@ func TestCmdFlagsCheckReportsDriftAndStrictFails(t *testing.T) {
 		t.Fatal(err)
 	}
 	bin := filepath.Join(dir, "llama-server")
-	script := "#!/bin/sh\ncase \"$1\" in\n  --version) echo 'version: b6000' ;;\n  --help) cat <<'HELP'\n" +
-		string(help) + "      --brand-new N              a newly added flag\nHELP\n  ;;\n  *) exit 2 ;;\nesac\n"
+	script := "#!/bin/sh\ncase \"$1\" in\n  --version) echo 'version: b12977' ;;\n  --help) cat <<'HELP'\n" +
+		string(help) + "--brand-new N              a newly added flag\nHELP\n  ;;\n  *) exit 2 ;;\nesac\n"
 	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -124,7 +124,7 @@ func TestCmdFlagsCheckReportsDriftAndStrictFails(t *testing.T) {
 	if len(got.Result.New) != 1 || got.Result.New[0] != "brand-new" {
 		t.Fatalf("new = %q", got.Result.New)
 	}
-	if got.Result.InstalledSource.Version != "b6000" {
+	if got.Result.InstalledSource.Version != "b12977" {
 		t.Fatalf("installed source = %+v", got.Result.InstalledSource)
 	}
 

@@ -67,14 +67,14 @@ func TestApplyOverridesMarksDeprecatedFlags(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := &flags.Catalog{Flags: []flags.Flag{{
-		Name:        "model-alias",
-		Value:       flags.ValueString,
-		Description: "deprecated: use --alias",
+		Name:        "draft",
+		Value:       flags.ValueInt,
+		Description: "the argument has been removed",
 		Category:    "general",
 	}}}
 	applyOverrides(c, ov, ov.Source)
-	f, ok := c.Lookup("model-alias")
-	if !ok || !f.Deprecated || f.Replacement != "--alias" {
+	f, ok := c.Lookup("draft")
+	if !ok || !f.Deprecated || f.Replacement != "--spec-draft-n-max or --spec-ngram-mod-n-max" {
 		t.Fatalf("override not applied: %+v, %v", f, ok)
 	}
 	if f.Source != ov.Source {
@@ -88,7 +88,8 @@ func TestVersionFromHelpFixtures(t *testing.T) {
 		path string
 		want string
 	}{
-		{filepath.Join(root, "tools", "flagsgen", "data", "llama-server-help.txt"), "b6000"},
+		{filepath.Join(root, "tools", "flagsgen", "data", "llama-server-help.txt"), ""},
+		{filepath.Join(root, "tools", "flagsgen", "testdata", "help-legacy.txt"), "b6000"},
 		{filepath.Join(root, "tools", "flagsgen", "testdata", "help-older.txt"), "b4000"},
 	} {
 		b, err := os.ReadFile(tc.path)

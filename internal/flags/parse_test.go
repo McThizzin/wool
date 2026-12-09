@@ -17,7 +17,7 @@ func TestParseHelpAcrossVersions(t *testing.T) {
 		version string
 		want    []string
 	}{
-		{baselineHelp, "b6000", []string{"model", "ctx-size", "gpu-layers", "jinja", "models-preset", "verbose"}},
+		{baselineHelp, "b12977", []string{"model", "ctx-size", "gpu-layers", "jinja", "models-preset", "verbose"}},
 		{olderHelp, "b4000", []string{"model", "ctx-size", "threads", "temp", "seed", "verbose"}},
 	}
 	for _, tc := range cases {
@@ -26,7 +26,7 @@ func TestParseHelpAcrossVersions(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			c, err := ParseHelp(string(b), CatalogSource{Commit: "testcommit"})
+			c, err := ParseHelp(string(b), CatalogSource{Version: tc.version, Commit: "testcommit"})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -63,7 +63,7 @@ func TestParseHelpMetadataAndAliases(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, err := ParseHelp(string(b), CatalogSource{Version: "b6000", Commit: "a1b2c3d"})
+	c, err := ParseHelp(string(b), CatalogSource{Version: "b12977", Commit: "1579b02545"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ func TestParseHelpMetadataAndAliases(t *testing.T) {
 	if len(model.Aliases) != 1 || model.Aliases[0] != "m" {
 		t.Fatalf("model aliases = %q", model.Aliases)
 	}
-	if model.Default != "models/7B/ggml-model-f16.gguf" {
+	if model.Default != "" {
 		t.Fatalf("model default = %q", model.Default)
 	}
 
@@ -86,7 +86,7 @@ func TestParseHelpMetadataAndAliases(t *testing.T) {
 	if !ok {
 		t.Fatal("alias flag missing")
 	}
-	if alias.Env != "LLAMA_ARG_MODEL_ALIAS" {
+	if alias.Env != "LLAMA_ARG_ALIAS" {
 		t.Fatalf("alias env = %q", alias.Env)
 	}
 	if strings.Contains(alias.Description, "LLAMA_ARG") {
@@ -100,6 +100,20 @@ func TestParseHelpMetadataAndAliases(t *testing.T) {
 	if ctx.Value != ValueInt {
 		t.Fatalf("ctx-size value = %q", ctx.Value)
 	}
+
+	template, ok := c.Lookup("chat-template")
+	if !ok || template.Value != ValueString {
+		t.Fatalf("chat-template value = %+v, %v", template, ok)
+	}
+	dry, ok := c.Lookup("dry-multiplier")
+	if !ok || dry.Value != ValueFloat {
+		t.Fatalf("dry-multiplier value = %+v, %v", dry, ok)
+	}
+	draft, ok := c.Lookup("draft")
+	if !ok || !draft.Deprecated {
+		t.Fatalf("draft deprecation = %+v, %v", draft, ok)
+	}
+
 	if DetectVersion("llama-server b1234 (commit)") != "b1234" {
 		t.Fatal("DetectVersion missed a build tag")
 	}

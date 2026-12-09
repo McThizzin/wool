@@ -15,14 +15,14 @@ import (
 func TestReportPrintShowsFlagVersions(t *testing.T) {
 	rep := Report{
 		ConfigPath:           "/tmp/config.toml",
-		FlagCatalog:          flags.CatalogSource{Version: "b6000", Commit: "a1b2c3d"},
-		InstalledLlamaServer: "version: b6000",
+		FlagCatalog:          flags.CatalogSource{Version: "b12977", Commit: "1579b02545"},
+		InstalledLlamaServer: "version: b12977",
 		Checks:               []Check{{Level: LevelOK, Name: "llama-server", Detail: "/bin/llama-server"}},
 	}
 	out := rep.Print()
 	for _, want := range []string{
-		"flag catalog: b6000 (a1b2c3d)",
-		"llama-server: version: b6000",
+		"flag catalog: b12977 (1579b02545)",
+		"llama-server: version: b12977",
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("report missing %q:\n%s", want, out)
@@ -41,7 +41,7 @@ func TestRunReportsCatalogAndInstalledHelp(t *testing.T) {
 	}
 	dir := t.TempDir()
 	bin := filepath.Join(dir, "llama-server")
-	script := "#!/bin/sh\ncase \"$1\" in\n  --version) echo 'version: b6000' ;;\n  --help) cat <<'HELP'\n" + string(help) + "HELP\n  ;;\nesac\n"
+	script := "#!/bin/sh\ncase \"$1\" in\n  --version) echo 'version: b12977' ;;\n  --help) cat <<'HELP'\n" + string(help) + "HELP\n  ;;\nesac\n"
 	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -51,10 +51,10 @@ func TestRunReportsCatalogAndInstalledHelp(t *testing.T) {
 	}
 
 	rep := Run(cfg, "flags.toml")
-	if rep.FlagCatalog.Version != "b6000" || rep.FlagCatalog.Commit != "a1b2c3d" {
+	if rep.FlagCatalog.Version != "b12977" || rep.FlagCatalog.Commit != "1579b02545" {
 		t.Fatalf("catalog source = %+v", rep.FlagCatalog)
 	}
-	if !strings.Contains(rep.InstalledLlamaServer, "b6000") {
+	if !strings.Contains(rep.InstalledLlamaServer, "b12977") {
 		t.Fatalf("installed version = %q", rep.InstalledLlamaServer)
 	}
 	checks := map[string]Level{}

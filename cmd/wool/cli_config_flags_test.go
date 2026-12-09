@@ -20,7 +20,7 @@ func TestCmdConfigCheckWarnsAboutUnknownFlagButPasses(t *testing.T) {
 }
 
 func TestCmdConfigCheckJSONIncludesFlagWarnings(t *testing.T) {
-	path := writeCheckConfig(t, "[defaults.extra]\nmodel-alias = \"legacy\"\n")
+	path := writeCheckConfig(t, "[defaults.extra]\ndraft = \"8\"\n")
 	out, _, code := captureOutput(t, func() int {
 		return cmdConfig(path, []string{"check", "--json"})
 	})
@@ -34,7 +34,7 @@ func TestCmdConfigCheckJSONIncludesFlagWarnings(t *testing.T) {
 	if !got.OK || len(got.Warnings) != 1 {
 		t.Fatalf("output = %+v", got)
 	}
-	if got.Warnings[0].Kind != "deprecated" || !strings.Contains(got.Warnings[0].Message, "--alias") {
+	if got.Warnings[0].Kind != "deprecated" || !strings.Contains(got.Warnings[0].Message, "--spec-draft-n-max") {
 		t.Fatalf("warning = %+v", got.Warnings[0])
 	}
 }

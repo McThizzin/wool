@@ -12,16 +12,19 @@ type SearchResult struct {
 	Score int  `json:"score"`
 }
 
-// Search ranks catalog entries against a query. Names and aliases outweigh
-// descriptions; exact and prefix matches outweigh substring and subsequence
-// matches. Ties break by canonical name so results are stable across runs.
+// Search ranks catalog entries against a query. Canonical names and aliases
+// outweigh descriptions; exact and prefix matches outweigh substring and
+// subsequence matches. Aliases receive a small penalty so a canonical name
+// wins when both match equally well. Ties break by canonical name so results
+// are stable across runs.
 func Search(c *Catalog, query string, limit int) []SearchResult {
+	const aliasPenalty = 50
 	query = strings.ToLower(strings.TrimSpace(strings.TrimLeft(query, "-")))
 	results := make([]SearchResult, 0, len(c.Flags))
 	for _, f := range c.Flags {
-		score := 0
-		for _, candidate := range append([]string{f.Name}, f.Aliases...) {
-			if s := matchScore(strings.ToLower(candidate), query); s > score {
+		score := matchScore(strings.ToLower(f.Name), query)
+		for _, alias := range f.Aliases {
+			if s := matchScore(strings.ToLower(alias), query) - aliasPenalty; s > score {
 				score = s
 			}
 		}

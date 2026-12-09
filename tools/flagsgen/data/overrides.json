@@ -1,7 +1,7 @@
 {
   "source": {
-    "version": "b6000",
-    "commit": "a1b2c3d"
+    "version": "b12977",
+    "commit": "1579b02545"
   },
   "overrides": {
     "help": {
@@ -19,13 +19,6 @@
       "category": "model",
       "description": "Path to the GGUF model file."
     },
-    "model-alias": {
-      "value": "string",
-      "category": "model",
-      "deprecated": true,
-      "replacement": "--alias",
-      "description": "Deprecated alias for --alias."
-    },
     "alias": {
       "value": "string",
       "category": "model",
@@ -40,11 +33,6 @@
       "value": "int",
       "category": "offload",
       "description": "Number of model layers to offload to the GPU."
-    },
-    "n-gpu-layers": {
-      "value": "int",
-      "category": "offload",
-      "description": "Alias for --gpu-layers."
     },
     "n-cpu-moe": {
       "value": "int",
@@ -95,11 +83,6 @@
       "value": "none",
       "category": "templating",
       "description": "Use the model's Jinja chat template."
-    },
-    "no-jinja": {
-      "value": "none",
-      "category": "templating",
-      "description": "Disable the model's Jinja chat template."
     },
     "metrics": {
       "value": "none",
@@ -161,7 +144,7 @@
       "category": "sampling",
       "description": "Penalty scaled by token occurrence count."
     },
-    "typical-p": {
+    "typical": {
       "value": "float",
       "category": "sampling",
       "description": "Typical sampling probability mass."
@@ -178,18 +161,78 @@
     },
     "spec-type": {
       "value": "string",
-      "category": "sampling",
+      "category": "speculative",
       "description": "Speculative decoding method."
     },
     "spec-draft-n-max": {
       "value": "int",
-      "category": "sampling",
+      "category": "speculative",
       "description": "Maximum number of draft tokens for speculative decoding."
     },
-    "no-warmup": {
+    "draft": {
+      "value": "int",
+      "category": "speculative",
+      "deprecated": true,
+      "replacement": "--spec-draft-n-max or --spec-ngram-mod-n-max",
+      "description": "Removed alias for speculative draft length."
+    },
+    "draft-min": {
+      "value": "int",
+      "category": "speculative",
+      "deprecated": true,
+      "replacement": "--spec-draft-n-min or --spec-ngram-mod-n-min",
+      "description": "Removed alias for the minimum speculative draft length."
+    },
+    "spec-ngram-size-n": {
+      "value": "int",
+      "category": "speculative",
+      "deprecated": true,
+      "replacement": "--spec-ngram-*-size-n or --spec-ngram-mod-n-match",
+      "description": "Removed generic n-gram size option."
+    },
+    "spec-ngram-size-m": {
+      "value": "int",
+      "category": "speculative",
+      "deprecated": true,
+      "replacement": "--spec-ngram-*-size-m",
+      "description": "Removed generic n-gram draft size option."
+    },
+    "spec-ngram-min-hits": {
+      "value": "int",
+      "category": "speculative",
+      "deprecated": true,
+      "replacement": "--spec-ngram-*-min-hits",
+      "description": "Removed generic n-gram hit threshold option."
+    },
+    "warmup": {
       "value": "none",
+      "category": "general",
+      "description": "Run a warmup pass with an empty prompt at startup."
+    },
+    "hf-repo": {
+      "value": "string",
       "category": "model",
-      "description": "Skip the model warmup pass at startup."
+      "description": "Hugging Face model repository, optionally with a quant suffix."
+    },
+    "hf-file": {
+      "value": "path",
+      "category": "model",
+      "description": "Hugging Face model filename, overriding the repository quant."
+    },
+    "hf-token": {
+      "value": "string",
+      "category": "model",
+      "description": "Hugging Face access token."
+    },
+    "rope-freq-base": {
+      "value": "float",
+      "category": "context",
+      "description": "RoPE base frequency for NTK-aware context scaling."
+    },
+    "rope-freq-scale": {
+      "value": "float",
+      "category": "context",
+      "description": "RoPE frequency scaling factor."
     },
     "models-preset": {
       "value": "path",
@@ -205,11 +248,6 @@
       "value": "none",
       "category": "router",
       "description": "Allow the router to load models on demand."
-    },
-    "no-models-autoload": {
-      "value": "none",
-      "category": "router",
-      "description": "Disable router model autoloading."
     },
     "sleep-idle-seconds": {
       "value": "int",

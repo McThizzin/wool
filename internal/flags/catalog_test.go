@@ -26,7 +26,7 @@ func TestEmbeddedCatalogIsCompleteAndCopied(t *testing.T) {
 	if len(c.Flags) < 20 {
 		t.Fatalf("embedded catalog has only %d flags", len(c.Flags))
 	}
-	if c.Source.Version != "b6000" || c.Source.Commit != "a1b2c3d" {
+	if c.Source.Version != "b12977" || c.Source.Commit != "1579b02545" {
 		t.Fatalf("source = %+v", c.Source)
 	}
 	for i, f := range c.Flags {

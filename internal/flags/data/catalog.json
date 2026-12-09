@@ -1,19 +1,75 @@
 {
   "source": {
-    "version": "b6000",
-    "commit": "a1b2c3d"
+    "version": "b12977",
+    "commit": "1579b02545"
   },
   "flags": [
     {
-      "name": "alias",
+      "name": "adaptive-decay",
       "aliases": [],
+      "value": "float",
+      "description": "adaptive-p: decay rate for target adaptation over time. lower values are more reactive, higher values are more stable. (valid range 0.0 to 0.99)",
+      "default": "0.90",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "adaptive-target",
+      "aliases": [],
+      "value": "float",
+      "description": "adaptive-p: select tokens near this probability (valid range 0.0 to 1.0; negative = disabled) [(more info)](https://github.com/ggml-org/llama.cpp/pull/17927)",
+      "default": "-1.00",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "agent",
+      "aliases": [
+        "ag",
+        "no-ag",
+        "no-agent"
+      ],
+      "value": "none",
+      "description": "whether to enable CORS proxy and all built-in tools - do not enable in untrusted environments note: for security reasons, this will limit --cors-origins to localhost by default",
+      "default": "disabled",
+      "env": "LLAMA_ARG_AGENT",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "alias",
+      "aliases": [
+        "a"
+      ],
       "value": "string",
       "description": "Friendly name reported for the loaded model.",
-      "env": "LLAMA_ARG_MODEL_ALIAS",
+      "env": "LLAMA_ARG_ALIAS",
       "category": "model",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "allow-unauthenticated-tools",
+      "aliases": [],
+      "value": "none",
+      "description": "allow server tools, MCP servers or MCP proxy on a non-loopback address without an API key - only for trusted networks",
+      "default": "disabled",
+      "env": "LLAMA_ARG_ALLOW_UNAUTHENTICATED_TOOLS",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -21,10 +77,52 @@
       "aliases": [],
       "value": "string",
       "description": "API key required by HTTP endpoints.",
+      "default": "none",
+      "env": "LLAMA_API_KEY",
       "category": "server",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "api-key-file",
+      "aliases": [],
+      "value": "path",
+      "description": "path to file containing API keys, one per line; lines starting with a hash are treated as comments",
+      "default": "none",
+      "env": "LLAMA_ARG_API_KEY_FILE",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "api-prefix",
+      "aliases": [],
+      "value": "string",
+      "description": "prefix path the server serves from, without the trailing slash",
+      "env": "LLAMA_ARG_API_PREFIX",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "backend-sampling",
+      "aliases": [
+        "bs"
+      ],
+      "value": "none",
+      "description": "enable backend sampling (experimental)",
+      "default": "disabled",
+      "env": "LLAMA_ARG_BACKEND_SAMPLING",
+      "category": "performance",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -34,33 +132,442 @@
       ],
       "value": "int",
       "description": "Logical maximum batch size.",
-      "default": "512",
+      "default": "2048",
+      "env": "LLAMA_ARG_BATCH",
       "category": "performance",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cache-idle-slots",
+      "aliases": [
+        "no-cache-idle-slots"
+      ],
+      "value": "none",
+      "description": "save idle slots to the prompt cache on new task, and clear them when using unified KV",
+      "default": "enabled, requires cache-ram",
+      "env": "LLAMA_ARG_CACHE_IDLE_SLOTS",
+      "category": "cache",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cache-list",
+      "aliases": [
+        "cl"
+      ],
+      "value": "none",
+      "description": "show list of models in cache",
+      "category": "cache",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cache-prompt",
+      "aliases": [
+        "no-cache-prompt"
+      ],
+      "value": "none",
+      "description": "whether to enable prompt caching",
+      "default": "enabled",
+      "env": "LLAMA_ARG_CACHE_PROMPT",
+      "category": "cache",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cache-ram",
+      "aliases": [
+        "cram"
+      ],
+      "value": "int",
+      "description": "set the maximum cache size in MiB [(more info)](https://github.com/ggml-org/llama.cpp/pull/16391)",
+      "default": "8192, 0 for decision models, -1 - no limit, 0 - disable",
+      "env": "LLAMA_ARG_CACHE_RAM",
+      "category": "cache",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cache-reuse",
+      "aliases": [],
+      "value": "int",
+      "description": "min chunk size to attempt reusing from the cache via KV shifting, requires prompt caching to be enabled [(card)](https://ggml.ai/f0.png)",
+      "default": "0",
+      "env": "LLAMA_ARG_CACHE_REUSE",
+      "category": "cache",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "cache-type-k",
-      "aliases": [],
+      "aliases": [
+        "ctk"
+      ],
       "value": "string",
       "description": "KV cache type for keys.",
+      "default": "f16",
+      "env": "LLAMA_ARG_CACHE_TYPE_K",
       "category": "cache",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "cache-type-v",
-      "aliases": [],
+      "aliases": [
+        "ctv"
+      ],
       "value": "string",
       "description": "KV cache type for values.",
+      "default": "f16",
+      "env": "LLAMA_ARG_CACHE_TYPE_V",
       "category": "cache",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "chat-template",
+      "aliases": [],
+      "value": "string",
+      "description": "set custom jinja chat template if suffix/prefix are specified, template will be disabled only commonly used templates are accepted (unless --jinja is set before this flag): list of built-in templates: bailing, bailing-think, bailing2, chatglm3, chatglm4, chatml, command-r, deepseek, deepseek-ocr, deepseek2, deepseek3, exaone-moe, exaone3, exaone4, falcon3, gemma, gigachat, glmedge, gpt-oss, granite, granite-4.0, granite-4.1, grok-2, hunyuan-dense, hunyuan-moe, hunyuan-vl, kimi-k2, llama2, llama2-sys, llama2-sys-bos, llama2-sys-strip, llama3, llama4, megrez, minicpm, mistral-v1, mistral-v3, mistral-v3-tekken, mistral-v7, mistral-v7-tekken, monarch, openchat, orion, pangu-embedded, phi3, phi4, rwkv-world, seed_oss, smolvlm, solar-open, vicuna, vicuna-orca, yandex, zephyr",
+      "default": "template taken from model's metadata",
+      "env": "LLAMA_ARG_CHAT_TEMPLATE",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "chat-template-file",
+      "aliases": [],
+      "value": "path",
+      "description": "set custom jinja chat template file if suffix/prefix are specified, template will be disabled only commonly used templates are accepted (unless --jinja is set before this flag): list of built-in templates: bailing, bailing-think, bailing2, chatglm3, chatglm4, chatml, command-r, deepseek, deepseek-ocr, deepseek2, deepseek3, exaone-moe, exaone3, exaone4, falcon3, gemma, gigachat, glmedge, gpt-oss, granite, granite-4.0, granite-4.1, grok-2, hunyuan-dense, hunyuan-moe, hunyuan-vl, kimi-k2, llama2, llama2-sys, llama2-sys-bos, llama2-sys-strip, llama3, llama4, megrez, minicpm, mistral-v1, mistral-v3, mistral-v3-tekken, mistral-v7, mistral-v7-tekken, monarch, openchat, orion, pangu-embedded, phi3, phi4, rwkv-world, seed_oss, smolvlm, solar-open, vicuna, vicuna-orca, yandex, zephyr",
+      "default": "template taken from model's metadata",
+      "env": "LLAMA_ARG_CHAT_TEMPLATE_FILE",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "chat-template-kwargs",
+      "aliases": [],
+      "value": "string",
+      "description": "sets additional params for the json template parser, must be a valid json object string, e.g. '{\"key1\":\"value1\",\"key2\":\"value2\"}'",
+      "env": "LLAMA_ARG_CHAT_TEMPLATE_KWARGS",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "check-tensors",
+      "aliases": [],
+      "value": "none",
+      "description": "check model tensor data for invalid values",
+      "default": "false",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "checkpoint-min-step",
+      "aliases": [
+        "cms"
+      ],
+      "value": "int",
+      "description": "minimum spacing between context checkpoints in tokens",
+      "default": "8192, 0 = no minimum",
+      "env": "LLAMA_ARG_CHECKPOINT_MIN_SPACING_NT",
+      "category": "context",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "completion-bash",
+      "aliases": [],
+      "value": "none",
+      "description": "print source-able bash completion script for llama.cpp",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "connect",
+      "aliases": [],
+      "value": "none",
+      "description": "(experimental) open a peer-to-peer tunnel for server using llama-connect",
+      "default": "disabled",
+      "env": "LLAMA_ARG_CONNECT",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "connect-code",
+      "aliases": [],
+      "value": "string",
+      "description": "manually specify a 40-character code for --connect",
+      "default": "generate a new one for each run",
+      "env": "LLAMA_ARG_CONNECT_CODE",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cont-batching",
+      "aliases": [
+        "cb",
+        "no-cont-batching",
+        "nocb"
+      ],
+      "value": "none",
+      "description": "whether to enable continuous batching (a.k.a dynamic batching)",
+      "default": "enabled",
+      "env": "LLAMA_ARG_CONT_BATCHING",
+      "category": "performance",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "context-shift",
+      "aliases": [
+        "no-context-shift"
+      ],
+      "value": "none",
+      "description": "whether to use context shift on infinite text generation",
+      "default": "disabled",
+      "env": "LLAMA_ARG_CONTEXT_SHIFT",
+      "category": "context",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "control-vector",
+      "aliases": [],
+      "value": "path",
+      "description": "add a control vector note: use comma-separated values to add multiple control vectors",
+      "category": "model",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "control-vector-layer-range",
+      "aliases": [],
+      "value": "string",
+      "description": "layer range to apply the control vector(s) to, start and end inclusive",
+      "category": "model",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "control-vector-scaled",
+      "aliases": [],
+      "value": "path",
+      "description": "add a control vector with user defined scaling SCALE note: use comma-separated values (format: FNAME:SCALE,...)",
+      "category": "model",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cors-credentials",
+      "aliases": [
+        "no-cors-credentials"
+      ],
+      "value": "none",
+      "description": "whether to allow credentials for CORS note: if this is enabled and --cors-origins is set to * (default), the Origin header will be echoed back, and credentials will always be allowed",
+      "default": "enabled",
+      "env": "LLAMA_ARG_CORS_CREDENTIALS",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cors-headers",
+      "aliases": [],
+      "value": "string",
+      "description": "comma-separated list of allowed headers for CORS",
+      "default": "*",
+      "env": "LLAMA_ARG_CORS_HEADERS",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cors-methods",
+      "aliases": [],
+      "value": "string",
+      "description": "comma-separated list of allowed methods for CORS",
+      "default": "GET, POST, DELETE, OPTIONS",
+      "env": "LLAMA_ARG_CORS_METHODS",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cors-origins",
+      "aliases": [],
+      "value": "string",
+      "description": "comma-separated list of allowed origins for CORS if set to special value 'localhost', only allow same-origin requests (e.g. the built-in UI)",
+      "default": "*",
+      "env": "LLAMA_ARG_CORS_ORIGINS",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cpu-mask",
+      "aliases": [
+        "C"
+      ],
+      "value": "string",
+      "description": "CPU affinity mask: arbitrarily long hex. Complements cpu-range",
+      "default": "\"\"",
+      "category": "performance",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cpu-mask-batch",
+      "aliases": [
+        "Cb"
+      ],
+      "value": "string",
+      "description": "CPU affinity mask: arbitrarily long hex. Complements cpu-range-batch",
+      "default": "same as --cpu-mask",
+      "category": "performance",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cpu-moe",
+      "aliases": [
+        "cmoe"
+      ],
+      "value": "none",
+      "description": "keep all Mixture of Experts (MoE) weights in the CPU",
+      "env": "LLAMA_ARG_CPU_MOE",
+      "category": "offload",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cpu-range",
+      "aliases": [
+        "Cr"
+      ],
+      "value": "string",
+      "description": "range of CPUs for affinity. Complements --cpu-mask",
+      "category": "performance",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cpu-range-batch",
+      "aliases": [
+        "Crb"
+      ],
+      "value": "string",
+      "description": "ranges of CPUs for affinity. Complements --cpu-mask-batch",
+      "category": "performance",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cpu-strict",
+      "aliases": [],
+      "value": "string",
+      "description": "use strict CPU placement",
+      "default": "0",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "cpu-strict-batch",
+      "aliases": [],
+      "value": "string",
+      "description": "use strict CPU placement",
+      "default": "same as --cpu-strict",
+      "category": "performance",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "ctx-checkpoints",
+      "aliases": [
+        "ctxcp",
+        "swa-checkpoints"
+      ],
+      "value": "int",
+      "description": "max number of context checkpoints to create per slot [(more info)](https://github.com/ggml-org/llama.cpp/pull/15293)",
+      "default": "32",
+      "env": "LLAMA_ARG_CTX_CHECKPOINTS",
+      "category": "context",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -70,33 +577,319 @@
       ],
       "value": "int",
       "description": "Prompt context size; 0 uses the model's native context.",
-      "default": "512, 0 = from model",
+      "default": "0, 0 = loaded from model",
+      "env": "LLAMA_ARG_CTX_SIZE",
       "category": "context",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "device",
+      "aliases": [
+        "dev"
+      ],
+      "value": "string",
+      "description": "comma-separated list of devices to use for offloading (none = don't offload) use --list-devices to see a list of available devices",
+      "env": "LLAMA_ARG_DEVICE",
+      "category": "offload",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "docker-repo",
+      "aliases": [
+        "dr"
+      ],
+      "value": "string",
+      "description": "Docker Hub model repository. repo is optional, default to ai/. quant is optional, default to :latest. example: gemma3",
+      "default": "unused",
+      "env": "LLAMA_ARG_DOCKER_REPO",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "draft",
+      "aliases": [
+        "draft-max",
+        "draft-n"
+      ],
+      "value": "int",
+      "description": "Removed alias for speculative draft length.",
+      "env": "LLAMA_ARG_DRAFT_MAX",
+      "category": "speculative",
+      "deprecated": true,
+      "replacement": "--spec-draft-n-max or --spec-ngram-mod-n-max",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "draft-min",
+      "aliases": [
+        "draft-n-min"
+      ],
+      "value": "int",
+      "description": "Removed alias for the minimum speculative draft length.",
+      "env": "LLAMA_ARG_DRAFT_MIN",
+      "category": "speculative",
+      "deprecated": true,
+      "replacement": "--spec-draft-n-min or --spec-ngram-mod-n-min",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "dry-allowed-length",
+      "aliases": [],
+      "value": "int",
+      "description": "set allowed length for DRY sampling",
+      "default": "2",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "dry-base",
+      "aliases": [],
+      "value": "float",
+      "description": "set DRY sampling base value",
+      "default": "1.75",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "dry-multiplier",
+      "aliases": [],
+      "value": "float",
+      "description": "set DRY sampling multiplier",
+      "default": "0.00, 0.0 = disabled",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "dry-penalty-last-n",
+      "aliases": [],
+      "value": "int",
+      "description": "set DRY penalty for the last n tokens",
+      "default": "64, 0 = disable",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "dry-sequence-breaker",
+      "aliases": [],
+      "value": "string",
+      "description": "add sequence breaker for DRY sampling, clearing out default breakers ('\\n', ':', '\"', '*') in the process; use \"none\" to not use any sequence breakers",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "dynatemp-exp",
+      "aliases": [],
+      "value": "float",
+      "description": "dynamic temperature exponent",
+      "default": "1.00",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "dynatemp-range",
+      "aliases": [],
+      "value": "float",
+      "description": "dynamic temperature range",
+      "default": "0.00, 0.0 = disabled",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "embd-gemma-default",
+      "aliases": [],
+      "value": "none",
+      "description": "use default EmbeddingGemma model (note: can download weights from the internet)",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "embd-normalize",
+      "aliases": [],
+      "value": "int",
+      "description": "normalisation for embeddings (-1=none, 0=max absolute int16, 1=taxicab, 2=euclidean, \u003e2=p-norm)",
+      "default": "2",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "embedding",
+      "aliases": [
+        "embeddings"
+      ],
+      "value": "none",
+      "description": "restrict to only support embedding use case; use only with dedicated embedding models",
+      "default": "disabled",
+      "env": "LLAMA_ARG_EMBEDDINGS",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "escape",
+      "aliases": [
+        "e",
+        "no-escape"
+      ],
+      "value": "none",
+      "description": "whether to process escapes sequences (\\n, \\r, \\t, \\', \\\", \\\\)",
+      "default": "true",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "fim-qwen-14b-spec",
+      "aliases": [],
+      "value": "none",
+      "description": "use Qwen 2.5 Coder 14B + 0.5B draft for speculative decoding (note: can download weights from the internet)",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "fim-qwen-30b-default",
+      "aliases": [],
+      "value": "none",
+      "description": "use default Qwen 3 Coder 30B A3B Instruct (note: can download weights from the internet)",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "fim-qwen-3b-default",
+      "aliases": [],
+      "value": "none",
+      "description": "use default Qwen 2.5 Coder 3B (note: can download weights from the internet)",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "fim-qwen-7b-default",
+      "aliases": [],
+      "value": "none",
+      "description": "use default Qwen 2.5 Coder 7B (note: can download weights from the internet)",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "fim-qwen-7b-spec",
+      "aliases": [],
+      "value": "none",
+      "description": "use Qwen 2.5 Coder 7B + 0.5B draft for speculative decoding (note: can download weights from the internet)",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "fit",
+      "aliases": [],
+      "value": "string",
+      "description": "whether to adjust unset arguments to fit in device memory ('on' or 'off', default: 'on')",
+      "env": "LLAMA_ARG_FIT",
+      "category": "router",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "fit-ctx",
+      "aliases": [
+        "fitc"
+      ],
+      "value": "int",
+      "description": "minimum ctx size that can be set by --fit option, default: 4096",
+      "env": "LLAMA_ARG_FIT_CTX",
+      "category": "router",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "fit-target",
-      "aliases": [],
+      "aliases": [
+        "fitt"
+      ],
       "value": "int",
       "description": "Memory target in MiB used by router auto-fit.",
+      "env": "LLAMA_ARG_FIT_TARGET",
       "category": "router",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "flash-attn",
-      "aliases": [],
+      "aliases": [
+        "fa"
+      ],
       "value": "string",
       "description": "Flash attention mode.",
+      "env": "LLAMA_ARG_FLASH_ATTN",
       "category": "cache",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -104,36 +897,132 @@
       "aliases": [],
       "value": "float",
       "description": "Penalty scaled by token occurrence count.",
-      "default": "0.0",
+      "default": "0.00, 0.0 = disabled",
+      "env": "LLAMA_ARG_FREQUENCY_PENALTY",
       "category": "sampling",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "gpt-oss-120b-default",
+      "aliases": [],
+      "value": "none",
+      "description": "use gpt-oss-120b (note: can download weights from the internet)",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "gpt-oss-20b-default",
+      "aliases": [],
+      "value": "none",
+      "description": "use gpt-oss-20b (note: can download weights from the internet)",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "gpu-layers",
-      "aliases": [],
+      "aliases": [
+        "n-gpu-layers",
+        "ngl"
+      ],
       "value": "int",
       "description": "Number of model layers to offload to the GPU.",
-      "default": "-1",
+      "default": "auto",
+      "env": "LLAMA_ARG_N_GPU_LAYERS",
       "category": "offload",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "grammar",
+      "aliases": [],
+      "value": "string",
+      "description": "BNF-like grammar to constrain generations (see samples in grammars/ dir)",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "grammar-file",
+      "aliases": [],
+      "value": "path",
+      "description": "file to read grammar from",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "help",
       "aliases": [
-        "h"
+        "h",
+        "usage"
       ],
       "value": "none",
       "description": "Show llama-server help and exit.",
       "category": "general",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "hf-file",
+      "aliases": [
+        "hff"
+      ],
+      "value": "path",
+      "description": "Hugging Face model filename, overriding the repository quant.",
+      "default": "unused",
+      "env": "LLAMA_ARG_HF_FILE",
+      "category": "model",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "hf-repo",
+      "aliases": [
+        "hf",
+        "hfr"
+      ],
+      "value": "string",
+      "description": "Hugging Face model repository, optionally with a quant suffix.",
+      "default": "unused",
+      "env": "LLAMA_ARG_HF_REPO",
+      "category": "model",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "hf-token",
+      "aliases": [
+        "hft"
+      ],
+      "value": "string",
+      "description": "Hugging Face access token.",
+      "default": "value from HF_TOKEN environment variable",
+      "env": "HF_TOKEN",
+      "category": "model",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -142,21 +1031,212 @@
       "value": "string",
       "description": "Address to listen on.",
       "default": "127.0.0.1",
+      "env": "LLAMA_ARG_HOST",
       "category": "server",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "ignore-eos",
+      "aliases": [],
+      "value": "none",
+      "description": "ignore end of stream token and continue generating (implies --logit-bias EOS-inf)",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "image-max-tokens",
+      "aliases": [],
+      "value": "int",
+      "description": "maximum number of tokens each image can take, only used by vision models with dynamic resolution",
+      "default": "read from model",
+      "env": "LLAMA_ARG_IMAGE_MAX_TOKENS",
+      "category": "multimodal",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "image-min-tokens",
+      "aliases": [],
+      "value": "int",
+      "description": "minimum number of tokens each image can take, only used by vision models with dynamic resolution",
+      "default": "read from model",
+      "env": "LLAMA_ARG_IMAGE_MIN_TOKENS",
+      "category": "multimodal",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "jinja",
-      "aliases": [],
+      "aliases": [
+        "no-jinja"
+      ],
       "value": "none",
       "description": "Use the model's Jinja chat template.",
+      "default": "enabled",
+      "env": "LLAMA_ARG_JINJA",
       "category": "templating",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "json-schema",
+      "aliases": [
+        "j"
+      ],
+      "value": "string",
+      "description": "JSON schema to constrain generations (https://json-schema.org/), e.g. `{\"type\": \"object\"}` for any JSON object",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "json-schema-file",
+      "aliases": [
+        "jf"
+      ],
+      "value": "path",
+      "description": "File containing a JSON schema to constrain generations (https://json-schema.org/), e.g. `{\"type\": \"object\"}` for any JSON object",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "keep",
+      "aliases": [],
+      "value": "int",
+      "description": "number of tokens to keep from the initial prompt",
+      "default": "0, -1 = all",
+      "category": "context",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "kv-offload",
+      "aliases": [
+        "kvo",
+        "nkvo",
+        "no-kv-offload"
+      ],
+      "value": "none",
+      "description": "whether to enable KV cache offloading",
+      "default": "enabled",
+      "env": "LLAMA_ARG_KV_OFFLOAD",
+      "category": "offload",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "kv-unified",
+      "aliases": [
+        "kvu",
+        "no-kv-unified",
+        "no-kvu"
+      ],
+      "value": "none",
+      "description": "use single unified KV buffer shared across all sequences",
+      "default": "enabled if number of slots is auto",
+      "env": "LLAMA_ARG_KV_UNIFIED",
+      "category": "cache",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "kv-unified-per-slot",
+      "aliases": [],
+      "value": "int",
+      "description": "context limit per parallel slot . when set without -c/--ctx-size, the shared KV pool is sized to n_parallel*N",
+      "default": "unset, behavior unchanged",
+      "env": "LLAMA_ARG_KV_UNIFIED_PER_SLOT",
+      "category": "cache",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "lazy-mode",
+      "aliases": [
+        "lzm"
+      ],
+      "value": "string",
+      "description": "on-demand reading of certain tensors, for example per-layer embeddings - on: read the rows of such tensors from disk on demand instead of keeping them resident (requires mmap) - auto: on, but only for tensors larger than 4 GiB - off: always keep them resident",
+      "default": "auto",
+      "env": "LLAMA_ARG_LAZY_MODE",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "list-devices",
+      "aliases": [],
+      "value": "none",
+      "description": "print list of available devices and exit",
+      "category": "offload",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "load-mode",
+      "aliases": [
+        "lm"
+      ],
+      "value": "string",
+      "description": "model loading mode - auto: mmap, unless a device does not support it - none: no special loading mode - mmap: memory-map model (if mmap disabled, slower load but may reduce pageouts if not using mlock) - mlock: force system to keep model in RAM rather than swapping or compressing - mmap+mlock: mmap + force system to keep model in RAM rather than swapping or compressing - dio: use DirectIO if available",
+      "default": "auto",
+      "env": "LLAMA_ARG_LOAD_MODE",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "log-colors",
+      "aliases": [],
+      "value": "string",
+      "description": "Set colored logging ('on', 'off', or 'auto', default: 'auto') 'auto' enables colors when output is to a terminal",
+      "env": "LLAMA_ARG_LOG_COLORS",
+      "category": "logging",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "log-disable",
+      "aliases": [],
+      "value": "none",
+      "description": "Log disable",
+      "category": "logging",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -164,10 +1244,204 @@
       "aliases": [],
       "value": "path",
       "description": "Write server logs to this file.",
+      "env": "LLAMA_ARG_LOG_FILE",
       "category": "logging",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "log-jsonl",
+      "aliases": [
+        "no-log-jsonl"
+      ],
+      "value": "none",
+      "description": "Log as JSONL (one JSON object per line) to stdout, this also disables colored logging",
+      "default": "disabled",
+      "env": "LLAMA_ARG_LOG_JSONL",
+      "category": "logging",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "log-prefix",
+      "aliases": [
+        "no-log-prefix"
+      ],
+      "value": "none",
+      "description": "Enable prefix in log messages",
+      "env": "LLAMA_ARG_LOG_PREFIX",
+      "category": "logging",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "log-prompts-dir",
+      "aliases": [],
+      "value": "path",
+      "description": "Log prompts to directory (auto-created if not present; only used for debugging, default: disabled)",
+      "category": "logging",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "log-timestamps",
+      "aliases": [
+        "no-log-timestamps"
+      ],
+      "value": "none",
+      "description": "Enable timestamps in log messages",
+      "env": "LLAMA_ARG_LOG_TIMESTAMPS",
+      "category": "logging",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "logit-bias",
+      "aliases": [
+        "l"
+      ],
+      "value": "string",
+      "description": "modifies the likelihood of token appearing in the completion, i.e. `--logit-bias 15043+1` to increase likelihood of token ' Hello', or `--logit-bias 15043-1` to decrease likelihood of token ' Hello'",
+      "category": "logging",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "lookup-cache-dynamic",
+      "aliases": [
+        "lcd"
+      ],
+      "value": "path",
+      "description": "path to dynamic lookup cache to use for lookup decoding (updated by generation)",
+      "category": "cache",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "lookup-cache-static",
+      "aliases": [
+        "lcs"
+      ],
+      "value": "path",
+      "description": "path to static lookup cache to use for lookup decoding (not updated by generation)",
+      "category": "cache",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "lora",
+      "aliases": [],
+      "value": "path",
+      "description": "path to LoRA adapter (use comma-separated values to load multiple adapters)",
+      "category": "model",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "lora-init-without-apply",
+      "aliases": [],
+      "value": "none",
+      "description": "load LoRA adapters without applying them (apply later via POST /lora-adapters)",
+      "default": "disabled",
+      "category": "model",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "lora-scaled",
+      "aliases": [],
+      "value": "path",
+      "description": "path to LoRA adapter with user defined scaling (format: FNAME:SCALE,...) note: use comma-separated values",
+      "category": "model",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "main-gpu",
+      "aliases": [
+        "mg"
+      ],
+      "value": "int",
+      "description": "the GPU to use for the model (with split-mode = none), or for intermediate results and KV (with split-mode = row)",
+      "default": "0",
+      "env": "LLAMA_ARG_MAIN_GPU",
+      "category": "offload",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "mcp-servers-config",
+      "aliases": [],
+      "value": "path",
+      "description": "experimental: path to JSON file with MCP server definitions (Cursor-compatible format) - do not enable in untrusted environments note: for security reasons, this will limit --cors-origins to localhost by default",
+      "default": "none",
+      "env": "LLAMA_ARG_MCP_SERVERS_CONFIG",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "mcp-servers-json",
+      "aliases": [],
+      "value": "string",
+      "description": "experimental: inline JSON with MCP server definitions (Cursor-compatible format) - do not enable in untrusted environments note: for security reasons, this will limit --cors-origins to localhost by default",
+      "default": "none",
+      "env": "LLAMA_ARG_MCP_SERVERS_JSON",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "media-allow-private-urls",
+      "aliases": [],
+      "value": "none",
+      "description": "allow http(s) media URLs (e.g. image_url) that point to local or private addresses",
+      "default": "disabled, only public addresses",
+      "env": "LLAMA_ARG_MEDIA_ALLOW_PRIVATE_URLS",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "media-path",
+      "aliases": [],
+      "value": "path",
+      "description": "directory for loading local media files; files can be accessed via file:// URLs using relative paths",
+      "default": "disabled",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -175,10 +1449,12 @@
       "aliases": [],
       "value": "none",
       "description": "Expose Prometheus-compatible metrics.",
+      "default": "disabled",
+      "env": "LLAMA_ARG_ENDPOINT_METRICS",
       "category": "server",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -186,11 +1462,12 @@
       "aliases": [],
       "value": "float",
       "description": "Minimum relative probability for a token.",
-      "default": "0.05",
+      "default": "0.05, 0.0 = disabled",
+      "env": "LLAMA_ARG_MIN_P",
       "category": "sampling",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -198,11 +1475,108 @@
       "aliases": [],
       "value": "int",
       "description": "Mirostat sampling mode: 0 off, 1 or 2 enabled.",
-      "default": "0",
+      "default": "0, 0 = disabled, 1 = Mirostat, 2 = Mirostat 2.0",
       "category": "sampling",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "mirostat-ent",
+      "aliases": [],
+      "value": "float",
+      "description": "Mirostat target entropy, parameter tau",
+      "default": "5.00",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "mirostat-lr",
+      "aliases": [],
+      "value": "float",
+      "description": "Mirostat learning rate, parameter eta",
+      "default": "0.10",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "mmproj",
+      "aliases": [
+        "mm"
+      ],
+      "value": "path",
+      "description": "path to a multimodal projector file. see tools/mtmd/README.md note: if -hf is used, this argument can be omitted",
+      "env": "LLAMA_ARG_MMPROJ",
+      "category": "multimodal",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "mmproj-auto",
+      "aliases": [
+        "no-mmproj",
+        "no-mmproj-auto"
+      ],
+      "value": "none",
+      "description": "whether to use multimodal projector file (if available), useful when using -hf",
+      "default": "enabled",
+      "env": "LLAMA_ARG_MMPROJ_AUTO",
+      "category": "multimodal",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "mmproj-device",
+      "aliases": [
+        "mmdev"
+      ],
+      "value": "string",
+      "description": "device to use for multimodal projector (none = don't offload, default: follows --device) use --list-devices to see a list of available devices",
+      "env": "MTMD_BACKEND_DEVICE",
+      "category": "multimodal",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "mmproj-offload",
+      "aliases": [
+        "no-mmproj-offload"
+      ],
+      "value": "none",
+      "description": "whether to enable GPU offloading for multimodal projector",
+      "default": "enabled",
+      "env": "LLAMA_ARG_MMPROJ_OFFLOAD",
+      "category": "multimodal",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "mmproj-url",
+      "aliases": [
+        "mmu"
+      ],
+      "value": "string",
+      "description": "URL to a multimodal projector file. see tools/mtmd/README.md",
+      "env": "LLAMA_ARG_MMPROJ_URL",
+      "category": "multimodal",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -212,35 +1586,54 @@
       ],
       "value": "path",
       "description": "Path to the GGUF model file.",
-      "default": "models/7B/ggml-model-f16.gguf",
+      "env": "LLAMA_ARG_MODEL",
       "category": "model",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
-      "name": "model-alias",
-      "aliases": [],
+      "name": "model-url",
+      "aliases": [
+        "mu"
+      ],
       "value": "string",
-      "description": "Deprecated alias for --alias.",
+      "description": "model download url",
+      "default": "unused",
+      "env": "LLAMA_ARG_MODEL_URL",
       "category": "model",
-      "deprecated": true,
-      "replacement": "--alias",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "models-autoload",
-      "aliases": [],
+      "aliases": [
+        "no-models-autoload"
+      ],
       "value": "none",
       "description": "Allow the router to load models on demand.",
+      "default": "enabled",
+      "env": "LLAMA_ARG_MODELS_AUTOLOAD",
       "category": "router",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "models-dir",
+      "aliases": [],
+      "value": "path",
+      "description": "directory containing models for the router server",
+      "default": "disabled",
+      "env": "LLAMA_ARG_MODELS_DIR",
+      "category": "router",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -248,10 +1641,12 @@
       "aliases": [],
       "value": "int",
       "description": "Maximum number of models the router keeps loaded.",
+      "default": "4, 0 = unlimited",
+      "env": "LLAMA_ARG_MODELS_MAX",
       "category": "router",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -259,10 +1654,12 @@
       "aliases": [],
       "value": "int",
       "description": "Memory margin in MiB reserved by the router.",
+      "default": "0, 0 = disabled",
+      "env": "LLAMA_ARG_MODELS_MEMORY_MARGIN",
       "category": "router",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -270,77 +1667,245 @@
       "aliases": [],
       "value": "path",
       "description": "INI file describing router models and their options.",
+      "default": "disabled",
+      "env": "LLAMA_ARG_MODELS_PRESET",
       "category": "router",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "moe-cache-cpu-share",
+      "aliases": [],
+      "value": "float",
+      "description": "share of the MoE cache misses that the CPU computes from the host experts instead of uploading them to the GPU once the cache is full, from 0 to 1",
+      "default": "0.00",
+      "env": "LLAMA_ARG_MOE_CACHE_CPU_SHARE",
+      "category": "offload",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "moe-cache-mib",
+      "aliases": [],
+      "value": "int",
+      "description": "GPU cache size in MiB for the MoE experts kept in the CPU. with multiple GPUs, it is split among them like the layers (--tensor-split)",
+      "default": "0, disabled",
+      "env": "LLAMA_ARG_MOE_CACHE_MIB",
+      "category": "offload",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "mtmd-batch-max-tokens",
+      "aliases": [],
+      "value": "int",
+      "description": "maximum number of image tokens per batch when encoding images",
+      "default": "1024",
+      "env": "LLAMA_ARG_MTMD_BATCH_MAX_TOKENS",
+      "category": "multimodal",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "n-cpu-ffn",
+      "aliases": [
+        "ncffn"
+      ],
+      "value": "int",
+      "description": "keep the dense FFN weights of the first N layers in the CPU (dense models; for MoE expert weights use --n-cpu-moe)",
+      "env": "LLAMA_ARG_N_CPU_FFN",
+      "category": "offload",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "n-cpu-moe",
-      "aliases": [],
+      "aliases": [
+        "ncmoe"
+      ],
       "value": "int",
       "description": "Number of MoE expert layers to keep in system RAM.",
+      "env": "LLAMA_ARG_N_CPU_MOE",
       "category": "offload",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
-      "name": "n-gpu-layers",
+      "name": "no-host",
       "aliases": [],
-      "value": "int",
-      "description": "Alias for --gpu-layers.",
+      "value": "none",
+      "description": "bypass host buffer allowing extra buffers to be used",
+      "env": "LLAMA_ARG_NO_HOST",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "numa",
+      "aliases": [],
+      "value": "string",
+      "description": "attempt optimizations that help on some NUMA systems - distribute: spread execution evenly over all nodes - isolate: only spawn threads on CPUs on the node that execution started on - numactl: use the CPU map provided by numactl if run without this previously, it is recommended to drop the system page cache before using this see https://github.com/ggml-org/llama.cpp/issues/1437",
+      "env": "LLAMA_ARG_NUMA",
+      "category": "performance",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "offline",
+      "aliases": [],
+      "value": "none",
+      "description": "Offline mode: forces use of cache, prevents network access",
+      "env": "LLAMA_ARG_OFFLINE",
+      "category": "logging",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "op-offload",
+      "aliases": [
+        "no-op-offload"
+      ],
+      "value": "none",
+      "description": "whether to offload host tensor operations to device",
+      "default": "true",
       "category": "offload",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
-      "name": "no-jinja",
+      "name": "override-kv",
       "aliases": [],
-      "value": "none",
-      "description": "Disable the model's Jinja chat template.",
-      "category": "templating",
+      "value": "string",
+      "description": "advanced option to override model metadata by key. to specify multiple overrides, either use comma-separated values. types: int, float, bool, str. example: --override-kv tokenizer.ggml.add_bos_token=bool:false,tokenizer.ggml.add_eos_token=bool:false",
+      "category": "cache",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
-      "name": "no-models-autoload",
-      "aliases": [],
-      "value": "none",
-      "description": "Disable router model autoloading.",
-      "category": "router",
+      "name": "override-tensor",
+      "aliases": [
+        "ot"
+      ],
+      "value": "string",
+      "description": "override tensor buffer type",
+      "env": "LLAMA_ARG_OVERRIDE_TENSOR",
+      "category": "general",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
-      }
-    },
-    {
-      "name": "no-warmup",
-      "aliases": [],
-      "value": "none",
-      "description": "Skip the model warmup pass at startup.",
-      "category": "model",
-      "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "parallel",
-      "aliases": [],
+      "aliases": [
+        "np"
+      ],
       "value": "int",
       "description": "Number of parallel decoding slots.",
-      "default": "1",
+      "default": "-1, -1 = auto",
+      "env": "LLAMA_ARG_N_PARALLEL",
       "category": "performance",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "path",
+      "aliases": [],
+      "value": "path",
+      "description": "path to serve static files from",
+      "env": "LLAMA_ARG_STATIC_PATH",
+      "category": "model",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "perf",
+      "aliases": [
+        "no-perf"
+      ],
+      "value": "none",
+      "description": "whether to enable internal libllama performance timings",
+      "default": "false",
+      "env": "LLAMA_ARG_PERF",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "ple",
+      "aliases": [
+        "shard"
+      ],
+      "value": "path",
+      "description": "extra GGUF shards for the model, comma separated; may be given more than once paths may live anywhere, including on different drives; --ple is an alias for --shard",
+      "env": "LLAMA_ARG_SHARD",
+      "category": "model",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "poll",
+      "aliases": [],
+      "value": "string",
+      "description": "use polling level to wait for work (0 - no polling, default: 50)",
+      "category": "performance",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "poll-batch",
+      "aliases": [],
+      "value": "string",
+      "description": "use polling to wait for work",
+      "default": "same as --poll",
+      "category": "performance",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "pooling",
+      "aliases": [],
+      "value": "string",
+      "description": "pooling type for embeddings, use model default if unspecified",
+      "env": "LLAMA_ARG_POOLING",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -348,11 +1913,43 @@
       "aliases": [],
       "value": "int",
       "description": "TCP port to listen on.",
-      "default": "8080",
+      "default": "9931",
+      "env": "LLAMA_ARG_PORT",
       "category": "server",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "predict",
+      "aliases": [
+        "n",
+        "n-predict"
+      ],
+      "value": "int",
+      "description": "number of tokens to predict",
+      "default": "-1, -1 = infinity",
+      "env": "LLAMA_ARG_N_PREDICT",
+      "category": "context",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "prefill-assistant",
+      "aliases": [
+        "no-prefill-assistant"
+      ],
+      "value": "none",
+      "description": "whether to prefill the assistant's response if the last message is an assistant message when this flag is set, if the last message is an assistant message then it will be treated as a full message and not prefilled",
+      "default": "prefill enabled",
+      "env": "LLAMA_ARG_PREFILL_ASSISTANT",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -360,11 +1957,158 @@
       "aliases": [],
       "value": "float",
       "description": "Penalty applied once per token already present.",
-      "default": "0.0",
+      "default": "0.00, 0.0 = disabled",
+      "env": "LLAMA_ARG_PRESENCE_PENALTY",
       "category": "sampling",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "prio",
+      "aliases": [],
+      "value": "int",
+      "description": "set process/thread priority : low(-1), normal(0), medium(1), high(2), realtime(3)",
+      "default": "0",
+      "category": "performance",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "prio-batch",
+      "aliases": [],
+      "value": "int",
+      "description": "set process/thread priority : 0-normal, 1-medium, 2-high, 3-realtime",
+      "default": "0",
+      "category": "performance",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "props",
+      "aliases": [],
+      "value": "none",
+      "description": "enable changing global properties via POST /props",
+      "default": "disabled",
+      "env": "LLAMA_ARG_ENDPOINT_PROPS",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "reasoning",
+      "aliases": [
+        "rea"
+      ],
+      "value": "string",
+      "description": "Use reasoning/thinking in the chat ('on', 'off', or 'auto', default: 'auto' (detect from template))",
+      "env": "LLAMA_ARG_REASONING",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "reasoning-budget",
+      "aliases": [],
+      "value": "int",
+      "description": "token budget for thinking: -1 for unrestricted, 0 for immediate end, N\u003e0 for token budget",
+      "default": "-1",
+      "env": "LLAMA_ARG_THINK_BUDGET",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "reasoning-budget-message",
+      "aliases": [],
+      "value": "string",
+      "description": "message injected before the end-of-thinking tag when reasoning budget is exhausted",
+      "default": "none",
+      "env": "LLAMA_ARG_THINK_BUDGET_MESSAGE",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "reasoning-effort",
+      "aliases": [],
+      "value": "string",
+      "description": "reasoning effort level given to the chat template: 'default' to keep the template default, or a level such as 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'",
+      "default": "default",
+      "env": "LLAMA_ARG_REASONING_EFFORT",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "reasoning-format",
+      "aliases": [],
+      "value": "string",
+      "description": "controls whether thought tags are allowed and/or extracted from the response, and in which format they're returned; one of: - none: leaves thoughts unparsed in `message.content` - deepseek: puts thoughts in `message.reasoning_content` - deepseek-legacy: keeps `\u003cthink\u003e` tags in `message.content` while also populating `message.reasoning_content`",
+      "default": "auto",
+      "env": "LLAMA_ARG_THINK",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "reasoning-preserve",
+      "aliases": [
+        "no-reasoning-preserve"
+      ],
+      "value": "none",
+      "description": "preserve reasoning trace in the full history, not just the last assistant message compatible with certain templates having 'supports_preserve_reasoning' capability example: https://docs.z.ai/guides/capabilities/thinking-mode#preserved-thinking",
+      "default": "enabled",
+      "env": "LLAMA_ARG_REASONING_PRESERVE",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "repack",
+      "aliases": [
+        "no-repack",
+        "nr"
+      ],
+      "value": "none",
+      "description": "whether to enable weight repacking",
+      "default": "enabled",
+      "env": "LLAMA_ARG_REPACK",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "repeat-last-n",
+      "aliases": [],
+      "value": "int",
+      "description": "last n tokens to consider for penalize",
+      "default": "64, 0 = disabled",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -372,23 +2116,169 @@
       "aliases": [],
       "value": "float",
       "description": "Penalty applied to repeated tokens.",
-      "default": "1.0",
+      "default": "1.00, 1.0 = disabled",
+      "env": "LLAMA_ARG_REPEAT_PENALTY",
       "category": "sampling",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "rerank",
+      "aliases": [
+        "reranking"
+      ],
+      "value": "none",
+      "description": "enable reranking endpoint on server",
+      "default": "disabled",
+      "env": "LLAMA_ARG_RERANKING",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "reuse-port",
+      "aliases": [],
+      "value": "none",
+      "description": "allow multiple sockets to bind to the same port",
+      "default": "disabled",
+      "env": "LLAMA_ARG_REUSE_PORT",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "reverse-prompt",
+      "aliases": [
+        "r"
+      ],
+      "value": "string",
+      "description": "halt generation at PROMPT, return control in interactive mode",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "rope-freq-base",
+      "aliases": [],
+      "value": "float",
+      "description": "RoPE base frequency for NTK-aware context scaling.",
+      "default": "loaded from model",
+      "env": "LLAMA_ARG_ROPE_FREQ_BASE",
+      "category": "context",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "rope-freq-scale",
+      "aliases": [],
+      "value": "float",
+      "description": "RoPE frequency scaling factor.",
+      "env": "LLAMA_ARG_ROPE_FREQ_SCALE",
+      "category": "context",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "rope-scale",
+      "aliases": [],
+      "value": "int",
+      "description": "RoPE context scaling factor, expands context by a factor of N",
+      "env": "LLAMA_ARG_ROPE_SCALE",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "rope-scaling",
+      "aliases": [],
+      "value": "string",
+      "description": "RoPE frequency scaling method, defaults to linear unless specified by the model",
+      "env": "LLAMA_ARG_ROPE_SCALING_TYPE",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "rpc",
+      "aliases": [],
+      "value": "string",
+      "description": "comma-separated list of RPC servers (host:port)",
+      "env": "LLAMA_ARG_RPC",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "sampler-seq",
+      "aliases": [
+        "sampling-seq"
+      ],
+      "value": "string",
+      "description": "simplified sequence for samplers that will be used",
+      "default": "edskypmxt",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "samplers",
+      "aliases": [],
+      "value": "string",
+      "description": "samplers that will be used for generation in the order, separated by ';'",
+      "default": "penalties;dry;top_n_sigma;top_k;typ_p;top_p;min_p;xtc;temperature",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "seed",
-      "aliases": [],
+      "aliases": [
+        "s"
+      ],
       "value": "int",
       "description": "Random number generator seed; -1 randomizes.",
-      "default": "-1",
+      "default": "-1, use random seed for -1",
       "category": "sampling",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "skip-chat-parsing",
+      "aliases": [
+        "no-skip-chat-parsing"
+      ],
+      "value": "none",
+      "description": "force a pure content parser, even if a Jinja template is specified; model will output everything in the content section, including any reasoning and/or tool calls",
+      "default": "disabled",
+      "env": "LLAMA_ARG_SKIP_CHAT_PARSING",
+      "category": "templating",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -396,10 +2286,229 @@
       "aliases": [],
       "value": "int",
       "description": "Seconds of inactivity before a router model sleeps.",
+      "default": "-1; -1 = disabled",
       "category": "router",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "slot-prompt-similarity",
+      "aliases": [
+        "sps"
+      ],
+      "value": "float",
+      "description": "how much the prompt of a request must match the prompt of a slot in order to use that slot",
+      "default": "0.10, 0.0 = disabled",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "slot-save-path",
+      "aliases": [],
+      "value": "path",
+      "description": "path to save slot kv cache",
+      "default": "disabled",
+      "env": "LLAMA_ARG_SLOT_SAVE_PATH",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "slots",
+      "aliases": [
+        "no-slots"
+      ],
+      "value": "none",
+      "description": "expose slots monitoring endpoint",
+      "default": "enabled",
+      "env": "LLAMA_ARG_ENDPOINT_SLOTS",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-default",
+      "aliases": [],
+      "value": "none",
+      "description": "enable default speculative decoding config",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-backend-sampling",
+      "aliases": [
+        "no-spec-draft-backend-sampling"
+      ],
+      "value": "none",
+      "description": "offload draft sampling to the backend",
+      "default": "enabled",
+      "env": "LLAMA_ARG_SPEC_DRAFT_BACKEND_SAMPLING",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-cpu-mask",
+      "aliases": [
+        "Cd",
+        "cpu-mask-draft"
+      ],
+      "value": "string",
+      "description": "Draft model CPU affinity mask. Complements cpu-range-draft",
+      "default": "same as --cpu-mask",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-cpu-mask-batch",
+      "aliases": [
+        "Cbd",
+        "cpu-mask-batch-draft"
+      ],
+      "value": "string",
+      "description": "Draft model CPU affinity mask. Complements cpu-range-draft",
+      "default": "same as --cpu-mask",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-cpu-moe",
+      "aliases": [
+        "cmoed",
+        "cpu-moe-draft"
+      ],
+      "value": "none",
+      "description": "keep all Mixture of Experts (MoE) weights in the CPU for the draft model",
+      "env": "LLAMA_ARG_SPEC_DRAFT_CPU_MOE",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-cpu-range",
+      "aliases": [
+        "Crd",
+        "cpu-range-draft"
+      ],
+      "value": "string",
+      "description": "Ranges of CPUs for affinity. Complements --cpu-mask-draft",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-cpu-strict",
+      "aliases": [
+        "cpu-strict-draft"
+      ],
+      "value": "string",
+      "description": "Use strict CPU placement for draft model",
+      "default": "same as --cpu-strict",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-cpu-strict-batch",
+      "aliases": [
+        "cpu-strict-batch-draft"
+      ],
+      "value": "string",
+      "description": "Use strict CPU placement for draft model",
+      "default": "--cpu-strict-draft",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-device",
+      "aliases": [
+        "devd",
+        "device-draft"
+      ],
+      "value": "string",
+      "description": "comma-separated list of devices to use for offloading the draft model (none = don't offload, default: follows --device) use --list-devices to see a list of available devices",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-hf",
+      "aliases": [
+        "hf-repo-draft",
+        "hfd",
+        "hfrd"
+      ],
+      "value": "string",
+      "description": "Same as --hf-repo, but for the draft model",
+      "default": "unused",
+      "env": "LLAMA_ARG_SPEC_DRAFT_HF_REPO",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-model",
+      "aliases": [
+        "md",
+        "model-draft"
+      ],
+      "value": "path",
+      "description": "draft model for speculative decoding",
+      "default": "unused",
+      "env": "LLAMA_ARG_SPEC_DRAFT_MODEL",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-n-cpu-moe",
+      "aliases": [
+        "n-cpu-moe-draft",
+        "ncmoed",
+        "spec-draft-ncmoe"
+      ],
+      "value": "int",
+      "description": "keep the Mixture of Experts (MoE) weights of the first N layers in the CPU for the draft model",
+      "env": "LLAMA_ARG_SPEC_DRAFT_N_CPU_MOE",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -407,10 +2516,437 @@
       "aliases": [],
       "value": "int",
       "description": "Maximum number of draft tokens for speculative decoding.",
-      "category": "sampling",
+      "default": "3",
+      "env": "LLAMA_ARG_SPEC_DRAFT_N_MAX",
+      "category": "speculative",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-n-min",
+      "aliases": [],
+      "value": "int",
+      "description": "minimum number of draft tokens to use for speculative decoding",
+      "default": "0",
+      "env": "LLAMA_ARG_SPEC_DRAFT_N_MIN",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-n-ubatch",
+      "aliases": [],
+      "value": "int",
+      "description": "physical maximum batch size of the draft context, use a smaller value to spare VRAM",
+      "default": "0 - same as --n-ubatch",
+      "env": "LLAMA_ARG_SPEC_DRAFT_N_UBATCH",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-ngl",
+      "aliases": [
+        "gpu-layers-draft",
+        "n-gpu-layers-draft",
+        "ngld"
+      ],
+      "value": "int",
+      "description": "max. number of draft model layers to store in VRAM, either an exact number, 'auto', or 'all'",
+      "default": "auto",
+      "env": "LLAMA_ARG_N_GPU_LAYERS_DRAFT",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-override-tensor",
+      "aliases": [
+        "otd",
+        "override-tensor-draft"
+      ],
+      "value": "string",
+      "description": "override tensor buffer type for draft model",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-p-min",
+      "aliases": [
+        "draft-p-min"
+      ],
+      "value": "float",
+      "description": "minimum speculative decoding probability (greedy)",
+      "default": "0.00",
+      "env": "LLAMA_ARG_SPEC_DRAFT_P_MIN",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-p-split",
+      "aliases": [
+        "draft-p-split"
+      ],
+      "value": "float",
+      "description": "speculative decoding split probability",
+      "default": "0.10",
+      "env": "LLAMA_ARG_SPEC_DRAFT_P_SPLIT",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-poll",
+      "aliases": [
+        "poll-draft"
+      ],
+      "value": "string",
+      "description": "Use polling to wait for draft model work",
+      "default": "same as --poll",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-poll-batch",
+      "aliases": [
+        "poll-batch-draft"
+      ],
+      "value": "string",
+      "description": "Use polling to wait for draft model work",
+      "default": "--poll-draft",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-prio",
+      "aliases": [
+        "prio-draft"
+      ],
+      "value": "int",
+      "description": "set draft process/thread priority : 0-normal, 1-medium, 2-high, 3-realtime",
+      "default": "0",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-prio-batch",
+      "aliases": [
+        "prio-batch-draft"
+      ],
+      "value": "int",
+      "description": "set draft process/thread priority : 0-normal, 1-medium, 2-high, 3-realtime",
+      "default": "0",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-sampling",
+      "aliases": [],
+      "value": "string",
+      "description": "how the draft is sampled: greedy takes its argmax, probabilistic samples it and has the target verify by rejection sampling",
+      "default": "greedy",
+      "env": "LLAMA_ARG_SPEC_DRAFT_SAMPLING",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-threads",
+      "aliases": [
+        "td",
+        "threads-draft"
+      ],
+      "value": "int",
+      "description": "number of threads to use during generation",
+      "default": "same as --threads",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-threads-batch",
+      "aliases": [
+        "tbd",
+        "threads-batch-draft"
+      ],
+      "value": "int",
+      "description": "number of threads to use during batch and prompt processing",
+      "default": "same as --threads-draft",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-type-k",
+      "aliases": [
+        "cache-type-k-draft",
+        "ctkd"
+      ],
+      "value": "string",
+      "description": "KV cache data type for K for the draft model allowed values: f32, f16, bf16, f8_e4m3, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1",
+      "default": "f16",
+      "env": "LLAMA_ARG_SPEC_DRAFT_CACHE_TYPE_K",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-draft-type-v",
+      "aliases": [
+        "cache-type-v-draft",
+        "ctvd"
+      ],
+      "value": "string",
+      "description": "KV cache data type for V for the draft model allowed values: f32, f16, bf16, f8_e4m3, q8_0, q4_0, q4_1, iq4_nl, q5_0, q5_1",
+      "default": "f16",
+      "env": "LLAMA_ARG_SPEC_DRAFT_CACHE_TYPE_V",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-map-k-min-hits",
+      "aliases": [],
+      "value": "int",
+      "description": "minimum hits for ngram-map-k speculative decoding",
+      "default": "1",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-map-k-size-m",
+      "aliases": [],
+      "value": "int",
+      "description": "ngram size M for ngram-map-k speculative decoding, length of draft m-gram",
+      "default": "48",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-map-k-size-n",
+      "aliases": [],
+      "value": "int",
+      "description": "ngram size N for ngram-map-k speculative decoding, length of lookup n-gram",
+      "default": "12",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-map-k4v-min-hits",
+      "aliases": [],
+      "value": "int",
+      "description": "minimum hits for ngram-map-k4v speculative decoding",
+      "default": "1",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-map-k4v-size-m",
+      "aliases": [],
+      "value": "int",
+      "description": "ngram size M for ngram-map-k4v speculative decoding, length of draft m-gram",
+      "default": "48",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-map-k4v-size-n",
+      "aliases": [],
+      "value": "int",
+      "description": "ngram size N for ngram-map-k4v speculative decoding, length of lookup n-gram",
+      "default": "12",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-min-hits",
+      "aliases": [],
+      "value": "int",
+      "description": "Removed generic n-gram hit threshold option.",
+      "category": "speculative",
+      "deprecated": true,
+      "replacement": "--spec-ngram-*-min-hits",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-mod-n-match",
+      "aliases": [],
+      "value": "int",
+      "description": "ngram-mod lookup length",
+      "default": "24",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-mod-n-max",
+      "aliases": [],
+      "value": "int",
+      "description": "maximum number of ngram tokens to use for ngram-based speculative decoding",
+      "default": "64",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-mod-n-min",
+      "aliases": [],
+      "value": "int",
+      "description": "minimum number of ngram tokens to use for ngram-based speculative decoding",
+      "default": "48",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-simple-min-hits",
+      "aliases": [],
+      "value": "int",
+      "description": "minimum hits for ngram-simple speculative decoding",
+      "default": "1",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-simple-size-m",
+      "aliases": [],
+      "value": "int",
+      "description": "ngram size M for ngram-simple speculative decoding, length of draft m-gram",
+      "default": "48",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-simple-size-n",
+      "aliases": [],
+      "value": "int",
+      "description": "ngram size N for ngram-simple speculative decoding, length of lookup n-gram",
+      "default": "12",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-size-m",
+      "aliases": [],
+      "value": "int",
+      "description": "Removed generic n-gram draft size option.",
+      "category": "speculative",
+      "deprecated": true,
+      "replacement": "--spec-ngram-*-size-m",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-ngram-size-n",
+      "aliases": [],
+      "value": "int",
+      "description": "Removed generic n-gram size option.",
+      "category": "speculative",
+      "deprecated": true,
+      "replacement": "--spec-ngram-*-size-n or --spec-ngram-mod-n-match",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-synth-len",
+      "aliases": [],
+      "value": "string",
+      "description": "target mean synthetic acceptance length, including the target token (benchmarking only)",
+      "env": "LLAMA_ARG_SPEC_SYNTH_LEN",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spec-synth-rates",
+      "aliases": [],
+      "value": "string",
+      "description": "comma-separated unconditional per-position synthetic acceptance probabilities (benchmarking only)",
+      "env": "LLAMA_ARG_SPEC_SYNTH_RATES",
+      "category": "speculative",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -418,22 +2954,142 @@
       "aliases": [],
       "value": "string",
       "description": "Speculative decoding method.",
-      "category": "sampling",
+      "default": "none",
+      "env": "LLAMA_ARG_SPEC_TYPE",
+      "category": "speculative",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "special",
+      "aliases": [
+        "sp"
+      ],
+      "value": "none",
+      "description": "special tokens output enabled",
+      "default": "false",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "split-mode",
+      "aliases": [
+        "sm"
+      ],
+      "value": "string",
+      "description": "how to split the model across multiple GPUs, one of: - none: use one GPU only - layer (default): split layers and KV across GPUs (pipelined) - row: split weight across GPUs by rows (parallelized) - tensor: split weights and KV across GPUs (parallelized, EXPERIMENTAL)",
+      "env": "LLAMA_ARG_SPLIT_MODE",
+      "category": "offload",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "spm-infill",
+      "aliases": [],
+      "value": "none",
+      "description": "use Suffix/Prefix/Middle pattern for infill (instead of Prefix/Suffix/Middle) as some models prefer this.",
+      "default": "disabled",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "sse-ping-interval",
+      "aliases": [],
+      "value": "int",
+      "description": "server SSE ping interval in seconds (-1 = disabled, default: 30)",
+      "env": "LLAMA_ARG_SSE_PING_INTERVAL",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "ssl-cert-file",
+      "aliases": [],
+      "value": "path",
+      "description": "path to file a PEM-encoded SSL certificate",
+      "env": "LLAMA_ARG_SSL_CERT_FILE",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "ssl-key-file",
+      "aliases": [],
+      "value": "path",
+      "description": "path to file a PEM-encoded SSL private key",
+      "env": "LLAMA_ARG_SSL_KEY_FILE",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "swa-full",
+      "aliases": [],
+      "value": "none",
+      "description": "use full-size SWA cache [(more info)](https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)",
+      "default": "false",
+      "env": "LLAMA_ARG_SWA_FULL",
+      "category": "cache",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "tags",
+      "aliases": [],
+      "value": "string",
+      "description": "set model tags, comma-separated (informational, not used for routing)",
+      "env": "LLAMA_ARG_TAGS",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "temp",
-      "aliases": [],
+      "aliases": [
+        "temperature"
+      ],
       "value": "float",
       "description": "Sampling temperature.",
-      "default": "0.8",
+      "default": "0.80",
+      "env": "LLAMA_ARG_TEMPERATURE",
       "category": "sampling",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "tensor-split",
+      "aliases": [
+        "ts"
+      ],
+      "value": "int",
+      "description": "fraction of the model to offload to each GPU, comma-separated list of proportions, e.g. 3,1",
+      "env": "LLAMA_ARG_TENSOR_SPLIT",
+      "category": "offload",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -443,34 +3099,80 @@
       ],
       "value": "int",
       "description": "Threads used for token generation.",
-      "default": "8",
+      "default": "-1",
+      "env": "LLAMA_ARG_THREADS",
       "category": "performance",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "threads-batch",
-      "aliases": [],
+      "aliases": [
+        "tb"
+      ],
       "value": "int",
       "description": "Threads used for prompt processing.",
+      "default": "same as --threads",
       "category": "performance",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "threads-http",
+      "aliases": [],
+      "value": "int",
+      "description": "number of threads used to process HTTP requests",
+      "default": "-1",
+      "env": "LLAMA_ARG_THREADS_HTTP",
+      "category": "performance",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "timeout",
-      "aliases": [],
+      "aliases": [
+        "to"
+      ],
       "value": "int",
       "description": "HTTP read and write timeout in seconds.",
-      "default": "600",
+      "default": "3600",
+      "env": "LLAMA_ARG_TIMEOUT",
       "category": "server",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "tools",
+      "aliases": [],
+      "value": "string",
+      "description": "experimental: whether to enable built-in tools for AI agents - do not enable in untrusted environments specify \"all\" to enable all tools available tools: read_file, file_glob_search, grep_search, exec_shell_command, write_file, edit_file, get_info note: for security reasons, this will limit --cors-origins to localhost by default",
+      "default": "no tools",
+      "env": "LLAMA_ARG_TOOLS",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "tools-runtime",
+      "aliases": [],
+      "value": "string",
+      "description": "experimental: run tools in a separate runtime environment available options: 'docker:\u003cimage\u003e', 'podman:\u003cimage\u003e': spin up a new container and reuse it for all invocations, clean up on server exit 'docker-container:\u003cid\u003e', 'podman-container:\u003cid\u003e': use an existing container by ID, won't stop on server exit 'ssh:\u003ctarget\u003e': run tools on a remote POSIX host over SSH, key-based auth and a trusted host key are required",
+      "default": "none, use host environment",
+      "env": "LLAMA_ARG_TOOLS_RUNTIME",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -478,11 +3180,26 @@
       "aliases": [],
       "value": "int",
       "description": "Keep only the top K tokens when sampling.",
-      "default": "40",
+      "default": "40, 0 = disabled",
+      "env": "LLAMA_ARG_TOP_K",
       "category": "sampling",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "top-nsigma",
+      "aliases": [
+        "top-n-sigma"
+      ],
+      "value": "float",
+      "description": "top-n-sigma sampling",
+      "default": "-1.00, -1.0 = disabled",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
@@ -490,59 +3207,356 @@
       "aliases": [],
       "value": "float",
       "description": "Nucleus sampling probability mass.",
-      "default": "0.9",
+      "default": "0.95, 1.0 = disabled",
+      "env": "LLAMA_ARG_TOP_P",
       "category": "sampling",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
-      "name": "typical-p",
+      "name": "tts-lang",
       "aliases": [],
+      "value": "path",
+      "description": "language (ISO 639-1) for audio generation see docs/multimodal/tts.md for per-model usage notes",
+      "category": "multimodal",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "tts-voice",
+      "aliases": [],
+      "value": "string",
+      "description": "voice for audio generation (model-dependent) see docs/multimodal/tts.md for per-model usage notes",
+      "category": "multimodal",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "typical",
+      "aliases": [
+        "typical-p"
+      ],
       "value": "float",
       "description": "Typical sampling probability mass.",
-      "default": "1.0",
+      "default": "1.00, 1.0 = disabled",
       "category": "sampling",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "ubatch-size",
-      "aliases": [],
+      "aliases": [
+        "ub"
+      ],
       "value": "int",
       "description": "Physical maximum batch size.",
-      "default": "256",
+      "default": "512",
+      "env": "LLAMA_ARG_UBATCH",
       "category": "performance",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "ui",
+      "aliases": [
+        "no-ui",
+        "no-webui",
+        "webui"
+      ],
+      "value": "none",
+      "description": "whether to enable Llama Chat, the built-in chat app",
+      "default": "enabled",
+      "env": "LLAMA_ARG_UI",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "ui-agent",
+      "aliases": [],
+      "value": "none",
+      "description": "enable agent mode in Llama Chat with nothing enabled on the server: the tools that run in the browser and MCP servers the browser reaches itself, no server tools and no MCP proxy note: not needed with --agent, --tools or --ui-mcp-proxy, they enable agent mode in Llama Chat too",
+      "default": "disabled",
+      "env": "LLAMA_ARG_UI_AGENT",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "ui-config",
+      "aliases": [
+        "webui-config"
+      ],
+      "value": "string",
+      "description": "JSON that provides default UI settings (overrides UI defaults)",
+      "env": "LLAMA_ARG_UI_CONFIG",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "ui-config-file",
+      "aliases": [
+        "webui-config-file"
+      ],
+      "value": "path",
+      "description": "JSON file that provides default UI settings (overrides UI defaults)",
+      "env": "LLAMA_ARG_UI_CONFIG_FILE",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "ui-mcp-proxy",
+      "aliases": [
+        "no-ui-mcp-proxy",
+        "no-webui-mcp-proxy",
+        "webui-mcp-proxy"
+      ],
+      "value": "none",
+      "description": "experimental: whether to enable MCP CORS proxy, for Llama Chat to reach public MCP servers without CORS headers; local and private addresses are refused unless --ui-mcp-proxy-allow-private-urls is set - do not enable in untrusted environments note: for security reasons, this will limit --cors-origins to localhost by default",
+      "default": "disabled",
+      "env": "LLAMA_ARG_UI_MCP_PROXY",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "ui-mcp-proxy-allow-private-urls",
+      "aliases": [],
+      "value": "none",
+      "description": "allow the MCP CORS proxy to reach local or private addresses (e.g. MCP servers on localhost or LAN) - anyone who can reach the proxy can then reach your local network note: only has effect with --ui-mcp-proxy",
+      "default": "disabled, only public addresses",
+      "env": "LLAMA_ARG_UI_MCP_PROXY_ALLOW_PRIVATE_URLS",
+      "category": "server",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "verbose",
-      "aliases": [],
+      "aliases": [
+        "log-verbose",
+        "v"
+      ],
       "value": "none",
       "description": "Enable verbose logging.",
       "category": "logging",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "verbosity",
+      "aliases": [
+        "log-verbosity",
+        "lv"
+      ],
+      "value": "int",
+      "description": "Set the verbosity threshold. Messages with a higher verbosity will be ignored. Values: - 0: generic output - 1: error - 2: warning - 3: info - 4: trace (more info) - 5: debug",
+      "default": "3",
+      "env": "LLAMA_ARG_LOG_VERBOSITY",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     },
     {
       "name": "version",
-      "aliases": [
-        "v"
-      ],
+      "aliases": [],
       "value": "none",
       "description": "Show llama-server version and build information and exit.",
       "category": "general",
       "source": {
-        "version": "b6000",
-        "commit": "a1b2c3d"
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "video-ffmpeg-dir",
+      "aliases": [],
+      "value": "path",
+      "description": "path to the directory containing ffmpeg and ffprobe",
+      "default": "search in PATH",
+      "env": "LLAMA_ARG_VIDEO_FFMPEG_DIR",
+      "category": "multimodal",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "video-fps",
+      "aliases": [],
+      "value": "float",
+      "description": "target video frame rate",
+      "default": "4.0",
+      "env": "LLAMA_ARG_VIDEO_FPS",
+      "category": "multimodal",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "video-timestamp-interval",
+      "aliases": [],
+      "value": "int",
+      "description": "interval in milliseconds between text timestamps",
+      "default": "5000",
+      "env": "LLAMA_ARG_VIDEO_TIMESTAMP_INTERVAL",
+      "category": "multimodal",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "vision-gemma-12b-default",
+      "aliases": [],
+      "value": "none",
+      "description": "use Gemma 3 12B QAT (note: can download weights from the internet)",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "vision-gemma-4b-default",
+      "aliases": [],
+      "value": "none",
+      "description": "use Gemma 3 4B QAT (note: can download weights from the internet)",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "warmup",
+      "aliases": [
+        "no-warmup"
+      ],
+      "value": "none",
+      "description": "Run a warmup pass with an empty prompt at startup.",
+      "default": "enabled",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "xtc-probability",
+      "aliases": [],
+      "value": "float",
+      "description": "xtc probability",
+      "default": "0.00, 0.0 = disabled",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "xtc-threshold",
+      "aliases": [],
+      "value": "float",
+      "description": "xtc threshold",
+      "default": "0.10, 1.0 = disabled",
+      "category": "sampling",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "yarn-attn-factor",
+      "aliases": [],
+      "value": "float",
+      "description": "YaRN: scale sqrt(t) or attention magnitude",
+      "default": "-1.00",
+      "env": "LLAMA_ARG_YARN_ATTN_FACTOR",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "yarn-beta-fast",
+      "aliases": [],
+      "value": "float",
+      "description": "YaRN: low correction dim or beta",
+      "default": "-1.00",
+      "env": "LLAMA_ARG_YARN_BETA_FAST",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "yarn-beta-slow",
+      "aliases": [],
+      "value": "float",
+      "description": "YaRN: high correction dim or alpha",
+      "default": "-1.00",
+      "env": "LLAMA_ARG_YARN_BETA_SLOW",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "yarn-ext-factor",
+      "aliases": [],
+      "value": "float",
+      "description": "YaRN: extrapolation mix factor",
+      "default": "-1.00, 0.0 = full interpolation",
+      "env": "LLAMA_ARG_YARN_EXT_FACTOR",
+      "category": "general",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
+      }
+    },
+    {
+      "name": "yarn-orig-ctx",
+      "aliases": [],
+      "value": "int",
+      "description": "YaRN: original context size of model",
+      "default": "0 = model training context size",
+      "env": "LLAMA_ARG_YARN_ORIG_CTX",
+      "category": "context",
+      "source": {
+        "version": "b12977",
+        "commit": "1579b02545"
       }
     }
   ]
