@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"io"
 	"net"
 	"os"
 	"path/filepath"
@@ -16,16 +15,17 @@ import (
 func captureStdout(t *testing.T, fn func() int) (string, int) {
 	t.Helper()
 	old := os.Stdout
-	r, w, err := os.Pipe()
+	f, err := os.CreateTemp(t.TempDir(), "stdout-*")
 	if err != nil {
 		t.Fatal(err)
 	}
-	os.Stdout = w
+	os.Stdout = f
 	defer func() { os.Stdout = old }()
 	code := fn()
-	w.Close()
-	out, err := io.ReadAll(r)
-	r.Close()
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+	out, err := os.ReadFile(f.Name())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,28 +77,31 @@ func hostPort(t *testing.T, raw string) (string, int) {
 func captureOutput(t *testing.T, fn func() int) (stdout, stderr string, code int) {
 	t.Helper()
 	oldOut, oldErr := os.Stdout, os.Stderr
-	rOut, wOut, err := os.Pipe()
+	dir := t.TempDir()
+	outFile, err := os.CreateTemp(dir, "stdout-*")
 	if err != nil {
 		t.Fatal(err)
 	}
-	rErr, wErr, err := os.Pipe()
+	errFile, err := os.CreateTemp(dir, "stderr-*")
 	if err != nil {
 		t.Fatal(err)
 	}
-	os.Stdout, os.Stderr = wOut, wErr
+	os.Stdout, os.Stderr = outFile, errFile
+	defer func() { os.Stdout, os.Stderr = oldOut, oldErr }()
 	code = fn()
-	wOut.Close()
-	wErr.Close()
-	os.Stdout, os.Stderr = oldOut, oldErr
-	out, err := io.ReadAll(rOut)
+	if err := outFile.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := errFile.Close(); err != nil {
+		t.Fatal(err)
+	}
+	out, err := os.ReadFile(outFile.Name())
 	if err != nil {
 		t.Fatal(err)
 	}
-	rOut.Close()
-	errs, err := io.ReadAll(rErr)
+	errs, err := os.ReadFile(errFile.Name())
 	if err != nil {
 		t.Fatal(err)
 	}
-	rErr.Close()
 	return string(out), string(errs), code
 }
