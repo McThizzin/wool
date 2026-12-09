@@ -80,5 +80,5 @@ request fails, and the log tail rarely says why in one line.
 
 **Risk.** Supervision is the point where wool starts becoming a process
 manager. Keep the helper minimal, do not supervise router-managed model
-children, and prefer exporting a systemd unit for users who want real service
-management.
+children, and prefer exporting a systemd unit or runit service for users who
+want real service management.

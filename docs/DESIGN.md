@@ -1327,7 +1327,8 @@ criteria. The limitations below are the current state, not the plan.
   attached. `wool supervise` is the detached option for the standalone server;
   it is not used for router-managed models, which `llama-server` supervises
   itself. A supervised instance is still one wool process plus one child, not a
-  system service; use systemd for durable service management.
+  system service; use a service manager such as systemd or runit for durable
+  service management.
 - Logs are tailed from disk on a timer rather than streamed; this is simple
   and works across reattachments. The structured request table is best effort:
   `llama-server` log formats drift, unknown lines are ignored, and a format
